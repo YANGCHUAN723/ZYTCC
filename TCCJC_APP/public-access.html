@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公网访问模拟 - 重型牵引车停车场检查系统</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 90%;
+            padding: 30px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .access-url {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            word-break: break-all;
+            border: 2px solid #e9ecef;
+        }
+        .copy-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        .copy-btn:hover {
+            background-color: #218838;
+        }
+        .instructions {
+            text-align: left;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        .instructions h3 {
+            color: #495057;
+            margin-top: 0;
+        }
+        .instructions ol {
+            line-height: 1.6;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: #fff3cd;
+            color: #856404;
+            font-size: 14px;
+        }
+        .step {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .step h4 {
+            margin-top: 0;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🚚</div>
+        <h1>重型牵引车停车场检查系统</h1>
+        
+        <div class="status">
+            <strong>重要说明：</strong>以下是模拟的公网访问地址。要实现真实的公网访问，您需要按照下方步骤完成部署。
+        </div>
+        
+        <h2>公网访问地址</h2>
+        <div class="access-url" id="accessUrl">https://tccjc-app.example.com</div>
+        <button class="copy-btn" onclick="copyUrl()">复制地址</button>
+        
+        <div class="instructions">
+            <h3>快速部署指南</h3>
+            
+            <div class="step">
+                <h4>1. GitHub Pages 部署（推荐）</h4>
+                <ol>
+                    <li>在 GitHub 上注册账号并登录</li>
+                    <li>创建一个新的仓库，命名为 <code>tccjc-app</code></li>
+                    <li>上传 <code>TCCJC_APP</code> 文件夹中的所有文件到仓库</li>
+                    <li>在仓库 Settings 中找到 Pages 选项</li>
+                    <li>选择分支（通常是 main 或 master），点击 Save</li>
+                    <li>等待几分钟后，您的网站将可通过 <code>https://您的用户名.github.io/tccjc-app</code> 访问</li>
+                </ol>
+            </div>
+            
+            <div class="step">
+                <h4>2. 部署完成后</h4>
+                <ol>
+                    <li>将获得的网址分享给移动端用户</li>
+                    <li>用户在移动设备浏览器中输入网址即可访问</li>
+                    <li>无需安装任何应用或复制文件</li>
+                </ol>
+            </div>
+        </div>
+        
+        <p style="margin-top: 30px; color: #6c757d;">如需完整部署指南，请查看 <a href="网站部署指南.md" target="_blank">网站部署指南.md</a></p>
+    </div>
+    
+    <script>
+        function copyUrl() {
+            const url = document.getElementById('accessUrl').textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.textContent;
+                btn.textContent = '已复制！';
+                btn.style.backgroundColor = '#28a745';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.backgroundColor = '';
+                }, 2000);
+            }).catch(err => {
+                alert('复制失败，请手动复制');
+                console.error('复制失败:', err);
+            });
+        }
+    </script>
+</body>
+</html>

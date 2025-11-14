@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>停车场现场检查表</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .btn-logout {
+            padding: 8px 16px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-logout:hover {
+            background-color: #d32f2f;
+        }
+        .btn-reports {
+            padding: 8px 16px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+        .btn-reports:hover {
+            background-color: #1976D2;
+        }
+        .btn-admin {
+            padding: 8px 16px;
+            background-color: #FF9800;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+        .btn-admin:hover {
+            background-color: #F57C00;
+        }
+        .login-prompt {
+            text-align: center;
+            padding: 50px 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .login-prompt h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .btn-login {
+            padding: 12px 24px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+        }
+        .btn-login:hover {
+            background-color: #45a049;
+        }
+        @media (max-width: 768px) {
+            .user-info {
+                position: relative;
+                top: 0;
+                right: 0;
+                justify-content: center;
+                margin-top: 15px;
+                margin-bottom: 20px;
+            }
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none; /* 默认隐藏 */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow: auto;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 0;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            animation: modalOpen 0.4s;
+        }
+        
+        @keyframes modalOpen {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .close-modal {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-modal:hover,
+        .close-modal:focus {
+            color: #000;
+            text-decoration: none;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            background-color: #f1f1f1;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .btn-default {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn-default:hover {
+            background-color: #d0d0d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>停车场现场检查表</h1>
+            <div class="user-info" id="userInfo">
+                <!-- 用户信息将通过JS动态添加 -->
+            </div>
+        </header>
+        
+        <!-- 未登录提示 -->
+        <div id="loginPrompt" class="login-prompt" style="display: none;">
+            <h2>请先登录以访问停车场检查系统</h2>
+            <a href="login.html" class="btn-login">前往登录</a>
+        </div>
+        
+        <main>
+            <form id="inspectionForm">
+                <!-- 1. 司押人员休息室检查 -->
+                <div class="inspection-section">
+                    <div class="section-header">1、司押人员休息室检查</div>
+                    <table class="inspection-table">
+                        <thead>
+                            <tr>
+                                <th>休息室情况</th>
+                                <th>是</th>
+                                <th>否</th>
+                                <th>不适用</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="question-group">
+                                <td class="question-text">休息室无违禁物品</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_1" id="q1_1_yes" value="yes">
+                                            <label for="q1_1_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_1" id="q1_1_no" value="no">
+                                            <label for="q1_1_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_1" id="q1_1_na" value="n/a">
+                                            <label for="q1_1_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q1_1_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">休息室应急PPE物品在有效期内</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_2" id="q1_2_yes" value="yes">
+                                            <label for="q1_2_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_2" id="q1_2_no" value="no">
+                                            <label for="q1_2_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_2" id="q1_2_na" value="n/a">
+                                            <label for="q1_2_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q1_2_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">休息室空调，灯光无漏电情况</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_3" id="q1_3_yes" value="yes">
+                                            <label for="q1_3_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_3" id="q1_3_no" value="no">
+                                            <label for="q1_3_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_3" id="q1_3_na" value="n/a">
+                                            <label for="q1_3_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q1_3_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">休息室无危险用电设备</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_4" id="q1_4_yes" value="yes">
+                                            <label for="q1_4_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_4" id="q1_4_no" value="no">
+                                            <label for="q1_4_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_4" id="q1_4_na" value="n/a">
+                                            <label for="q1_4_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q1_4_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">休息室卫生干净、整洁</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_5" id="q1_5_yes" value="yes">
+                                            <label for="q1_5_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_5" id="q1_5_no" value="no">
+                                            <label for="q1_5_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q1_5" id="q1_5_na" value="n/a">
+                                            <label for="q1_5_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q1_5_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 2. 维修区域检查 -->
+                <div class="inspection-section">
+                    <div class="section-header">2、维修区域检查</div>
+                    <table class="inspection-table">
+                        <thead>
+                            <tr>
+                                <th>维修情况</th>
+                                <th>是</th>
+                                <th>否</th>
+                                <th>不适用</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="question-group">
+                                <td class="question-text">维修人员无违规操作</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_1" id="q2_1_yes" value="yes">
+                                            <label for="q2_1_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_1" id="q2_1_no" value="no">
+                                            <label for="q2_1_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_1" id="q2_1_na" value="n/a">
+                                            <label for="q2_1_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q2_1_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">驻场人员贴反光条正确使用登高机，戴安全帽</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_2" id="q2_2_yes" value="yes">
+                                            <label for="q2_2_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_2" id="q2_2_no" value="no">
+                                            <label for="q2_2_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_2" id="q2_2_na" value="n/a">
+                                            <label for="q2_2_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q2_2_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">维修场地干净整洁</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_3" id="q2_3_yes" value="yes">
+                                            <label for="q2_3_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_3" id="q2_3_no" value="no">
+                                            <label for="q2_3_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_3" id="q2_3_na" value="n/a">
+                                            <label for="q2_3_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q2_3_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">维修场内地无油渍，湿滑</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_4" id="q2_4_yes" value="yes">
+                                            <label for="q2_4_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_4" id="q2_4_no" value="no">
+                                            <label for="q2_4_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_4" id="q2_4_na" value="n/a">
+                                            <label for="q2_4_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q2_4_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">维修场地内无有可燃物品</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_5" id="q2_5_yes" value="yes">
+                                            <label for="q2_5_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_5" id="q2_5_no" value="no">
+                                            <label for="q2_5_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_5" id="q2_5_na" value="n/a">
+                                            <label for="q2_5_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q2_5_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">维修人员熟悉应急处置措施及应急疏散程序</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_6" id="q2_6_yes" value="yes">
+                                            <label for="q2_6_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_6" id="q2_6_no" value="no">
+                                            <label for="q2_6_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_6" id="q2_6_na" value="n/a">
+                                            <label for="q2_6_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q2_6_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">尿素领用归还区域有无异常</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_7" id="q2_7_yes" value="yes">
+                                            <label for="q2_7_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_7" id="q2_7_no" value="no">
+                                            <label for="q2_7_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q2_7" id="q2_7_na" value="n/a">
+                                            <label for="q2_7_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q2_7_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 3. 停车场检查《剧毒、危险品、危废》 -->
+                <div class="inspection-section">
+                    <div class="section-header">3、停车场检查《剧毒、危险品、危废》</div>
+                    <table class="inspection-table">
+                        <thead>
+                            <tr>
+                                <th>停车场情况</th>
+                                <th>是</th>
+                                <th>否</th>
+                                <th>不适用</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="question-group">
+                                <td class="question-text">停车场地干净整洁</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_1" id="q3_1_yes" value="yes">
+                                            <label for="q3_1_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_1" id="q3_1_no" value="no">
+                                            <label for="q3_1_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_1" id="q3_1_na" value="n/a">
+                                            <label for="q3_1_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_1_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">停车场地配备灭火器符合要求</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_2" id="q3_2_yes" value="yes">
+                                            <label for="q3_2_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_2" id="q3_2_no" value="no">
+                                            <label for="q3_2_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_2" id="q3_2_na" value="n/a">
+                                            <label for="q3_2_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_2_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场地地面不存在影响交通损坏</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_3" id="q3_3_yes" value="yes">
+                                            <label for="q3_3_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_3" id="q3_3_no" value="no">
+                                            <label for="q3_3_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_3" id="q3_3_na" value="n/a">
+                                            <label for="q3_3_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_3_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场内转弯半径可以满足要求</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_4" id="q3_4_yes" value="yes">
+                                            <label for="q3_4_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_4" id="q3_4_no" value="no">
+                                            <label for="q3_4_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_4" id="q3_4_na" value="n/a">
+                                            <label for="q3_4_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_4_remark" placeholder="根据实际情况">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">夜间场内照明良好</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_5" id="q3_5_yes" value="yes">
+                                            <label for="q3_5_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_5" id="q3_5_no" value="no">
+                                            <label for="q3_5_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_5" id="q3_5_na" value="n/a">
+                                            <label for="q3_5_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_5_remark" placeholder="根据实际情况">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场内地面未发现油渍，湿滑</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_6" id="q3_6_yes" value="yes">
+                                            <label for="q3_6_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_6" id="q3_6_no" value="no">
+                                            <label for="q3_6_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_6" id="q3_6_na" value="n/a">
+                                            <label for="q3_6_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_6_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场地内未发现可燃物品、垃圾等</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_7" id="q3_7_yes" value="yes">
+                                            <label for="q3_7_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_7" id="q3_7_no" value="no">
+                                            <label for="q3_7_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_7" id="q3_7_na" value="n/a">
+                                            <label for="q3_7_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_7_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">司押人员上下车符合规范操作</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_8" id="q3_8_yes" value="yes">
+                                            <label for="q3_8_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_8" id="q3_8_no" value="no">
+                                            <label for="q3_8_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_8" id="q3_8_na" value="n/a">
+                                            <label for="q3_8_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_8_remark" placeholder="根据实际情况">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">牵引车倒车时有人指挥</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_9" id="q3_9_yes" value="yes">
+                                            <label for="q3_9_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_9" id="q3_9_no" value="no">
+                                            <label for="q3_9_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_9" id="q3_9_na" value="n/a">
+                                            <label for="q3_9_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_9_remark" placeholder="根据实际情况">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">驾驶员不在车旁时车门是否关闭</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_10" id="q3_10_yes" value="yes">
+                                            <label for="q3_10_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_10" id="q3_10_no" value="no">
+                                            <label for="q3_10_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_10" id="q3_10_na" value="n/a">
+                                            <label for="q3_10_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_10_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场内车辆未超速行驶</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_11" id="q3_11_yes" value="yes">
+                                            <label for="q3_11_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_11" id="q3_11_no" value="no">
+                                            <label for="q3_11_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_11" id="q3_11_na" value="n/a">
+                                            <label for="q3_11_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_11_remark" placeholder="根据实际情况">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场内未发现人员抽烟</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_12" id="q3_12_yes" value="yes">
+                                            <label for="q3_12_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_12" id="q3_12_no" value="no">
+                                            <label for="q3_12_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_12" id="q3_12_na" value="n/a">
+                                            <label for="q3_12_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_12_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场地消防设施正常，安全距离符合要求</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_13" id="q3_13_yes" value="yes">
+                                            <label for="q3_13_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_13" id="q3_13_no" value="no">
+                                            <label for="q3_13_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_13" id="q3_13_na" value="n/a">
+                                            <label for="q3_13_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_13_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场地标识标牌配备齐全</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_14" id="q3_14_yes" value="yes">
+                                            <label for="q3_14_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_14" id="q3_14_no" value="no">
+                                            <label for="q3_14_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_14" id="q3_14_na" value="n/a">
+                                            <label for="q3_14_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_14_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">燃料箱有盖，且无滴漏</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_15" id="q3_15_yes" value="yes">
+                                            <label for="q3_15_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_15" id="q3_15_no" value="no">
+                                            <label for="q3_15_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_15" id="q3_15_na" value="n/a">
+                                            <label for="q3_15_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_15_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">车辆告示牌张贴完整，未发现破损</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_16" id="q3_16_yes" value="yes">
+                                            <label for="q3_16_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_16" id="q3_16_no" value="no">
+                                            <label for="q3_16_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_16" id="q3_16_na" value="n/a">
+                                            <label for="q3_16_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_16_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">挂板车头停放整齐，停放在合理区域内</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_17" id="q3_17_yes" value="yes">
+                                            <label for="q3_17_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_17" id="q3_17_no" value="no">
+                                            <label for="q3_17_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_17" id="q3_17_na" value="n/a">
+                                            <label for="q3_17_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_17_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">车辆轮胎花纹符合前轮3.0,后轮2.2要求</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_18" id="q3_18_yes" value="yes">
+                                            <label for="q3_18_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_18" id="q3_18_no" value="no">
+                                            <label for="q3_18_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_18" id="q3_18_na" value="n/a">
+                                            <label for="q3_18_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_18_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">车辆轮胎无鼓包、无损失等异常</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_19" id="q3_19_yes" value="yes">
+                                            <label for="q3_19_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_19" id="q3_19_no" value="no">
+                                            <label for="q3_19_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_19" id="q3_19_na" value="n/a">
+                                            <label for="q3_19_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_19_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">车辆阻火器关闭</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_20" id="q3_20_yes" value="yes">
+                                            <label for="q3_20_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_20" id="q3_20_no" value="no">
+                                            <label for="q3_20_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_20" id="q3_20_na" value="n/a">
+                                            <label for="q3_20_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_20_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">集装箱/集装罐锁扣全部锁紧</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_21" id="q3_21_yes" value="yes">
+                                            <label for="q3_21_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_21" id="q3_21_no" value="no">
+                                            <label for="q3_21_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_21" id="q3_21_na" value="n/a">
+                                            <label for="q3_21_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_21_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">静电带全部接地并满足100mm2</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_22" id="q3_22_yes" value="yes">
+                                            <label for="q3_22_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_22" id="q3_22_no" value="no">
+                                            <label for="q3_22_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_22" id="q3_22_na" value="n/a">
+                                            <label for="q3_22_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_22_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">挂板支撑腿完全接触地面，并摇把回位</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_23" id="q3_23_yes" value="yes">
+                                            <label for="q3_23_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_23" id="q3_23_no" value="no">
+                                            <label for="q3_23_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_23" id="q3_23_na" value="n/a">
+                                            <label for="q3_23_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_23_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">甩板符合操作要求</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_24" id="q3_24_yes" value="yes">
+                                            <label for="q3_24_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_24" id="q3_24_no" value="no">
+                                            <label for="q3_24_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_24" id="q3_24_na" value="n/a">
+                                            <label for="q3_24_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_24_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">相关人员熟悉产品危险特性及应急处置</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_25" id="q3_25_yes" value="yes">
+                                            <label for="q3_25_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_25" id="q3_25_no" value="no">
+                                            <label for="q3_25_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q3_25" id="q3_25_na" value="n/a">
+                                            <label for="q3_25_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q3_25_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 4. 场内插电罐、吊机区域检查 -->
+                <div class="inspection-section">
+                    <div class="section-header">4、场内插电罐、吊机区域检查</div>
+                    <table class="inspection-table">
+                        <thead>
+                            <tr>
+                                <th>插电罐、吊机检区域查内容</th>
+                                <th>是</th>
+                                <th>否</th>
+                                <th>不适用</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="question-group">
+                                <td class="question-text">插电桩场地干净整洁</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_1" id="q4_1_yes" value="yes">
+                                            <label for="q4_1_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_1" id="q4_1_no" value="no">
+                                            <label for="q4_1_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_1" id="q4_1_na" value="n/a">
+                                            <label for="q4_1_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_1_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">插电桩场地无油渍，湿滑</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_2" id="q4_2_yes" value="yes">
+                                            <label for="q4_2_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_2" id="q4_2_no" value="no">
+                                            <label for="q4_2_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_2" id="q4_2_na" value="n/a">
+                                            <label for="q4_2_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_2_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">插电桩场地无可燃物品</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_3" id="q4_3_yes" value="yes">
+                                            <label for="q4_3_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_3" id="q4_3_no" value="no">
+                                            <label for="q4_3_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_3" id="q4_3_na" value="n/a">
+                                            <label for="q4_3_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_3_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">插电罐温度正常</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_4" id="q4_4_yes" value="yes">
+                                            <label for="q4_4_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_4" id="q4_4_no" value="no">
+                                            <label for="q4_4_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_4" id="q4_4_na" value="n/a">
+                                            <label for="q4_4_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_4_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">检查人员熟知产品安全急救措施及消防措施</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_5" id="q4_5_yes" value="yes">
+                                            <label for="q4_5_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_5" id="q4_5_no" value="no">
+                                            <label for="q4_5_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_5" id="q4_5_na" value="n/a">
+                                            <label for="q4_5_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_5_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场地内插电罐反光条未脱落</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_6" id="q4_6_yes" value="yes">
+                                            <label for="q4_6_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_6" id="q4_6_no" value="no">
+                                            <label for="q4_6_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_6" id="q4_6_na" value="n/a">
+                                            <label for="q4_6_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_6_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场地内1至9号插电罐张贴详细产品名称及紧急消防措施联系方式</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_7" id="q4_7_yes" value="yes">
+                                            <label for="q4_7_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_7" id="q4_7_no" value="no">
+                                            <label for="q4_7_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_7" id="q4_7_na" value="n/a">
+                                            <label for="q4_7_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_7_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">场地配备的灭火器符合要求</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_8" id="q4_8_yes" value="yes">
+                                            <label for="q4_8_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_8" id="q4_8_no" value="no">
+                                            <label for="q4_8_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_8" id="q4_8_na" value="n/a">
+                                            <label for="q4_8_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_8_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">停车场插电装置无漏电情况</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_9" id="q4_9_yes" value="yes">
+                                            <label for="q4_9_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_9" id="q4_9_no" value="no">
+                                            <label for="q4_9_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_9" id="q4_9_na" value="n/a">
+                                            <label for="q4_9_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_9_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">停车场插电装置无破损</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_10" id="q4_10_yes" value="yes">
+                                            <label for="q4_10_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_10" id="q4_10_no" value="no">
+                                            <label for="q4_10_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_10" id="q4_10_na" value="n/a">
+                                            <label for="q4_10_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_10_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">插电罐场内转弯半径满足要求</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_11" id="q4_11_yes" value="yes">
+                                            <label for="q4_11_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_11" id="q4_11_no" value="no">
+                                            <label for="q4_11_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_11" id="q4_11_na" value="n/a">
+                                            <label for="q4_11_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_11_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">插电桩场地夜间照明是否良好</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_12" id="q4_12_yes" value="yes">
+                                            <label for="q4_12_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_12" id="q4_12_no" value="no">
+                                            <label for="q4_12_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_12" id="q4_12_na" value="n/a">
+                                            <label for="q4_12_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_12_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">吊机使用为指定专人</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_13" id="q4_13_yes" value="yes">
+                                            <label for="q4_13_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_13" id="q4_13_no" value="no">
+                                            <label for="q4_13_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_13" id="q4_13_na" value="n/a">
+                                            <label for="q4_13_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_13_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">吊机指定区域停放，钥匙随身携带</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_14" id="q4_14_yes" value="yes">
+                                            <label for="q4_14_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_14" id="q4_14_no" value="no">
+                                            <label for="q4_14_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_14" id="q4_14_na" value="n/a">
+                                            <label for="q4_14_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_14_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">吊机设备无异常状况</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_15" id="q4_15_yes" value="yes">
+                                            <label for="q4_15_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_15" id="q4_15_no" value="no">
+                                            <label for="q4_15_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_15" id="q4_15_na" value="n/a">
+                                            <label for="q4_15_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_15_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                            <tr class="question-group">
+                                <td class="question-text">吊机一日两检正常记录</td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_16" id="q4_16_yes" value="yes">
+                                            <label for="q4_16_yes">是</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_16" id="q4_16_no" value="no">
+                                            <label for="q4_16_no">否</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="radio" name="q4_16" id="q4_16_na" value="n/a">
+                                            <label for="q4_16_na">不适用</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="text" class="remark-input" name="q4_16_remark" placeholder="请输入备注">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 签字和日期区域 -->
+                <div class="signature-section">
+                    <div class="signature-item">
+                        <label for="inspectorSignature">检查人签字</label>
+                        <input type="text" id="inspectorSignature" class="signature-input" placeholder="请输入检查人姓名">
+                    </div>
+                    <div class="signature-item">
+                        <label for="inspectionDate">检查日期</label>
+                        <input type="date" id="inspectionDate" class="signature-input">
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">提交检查表</button>
+                    <button type="button" id="resetForm" class="btn btn-secondary">重置表单</button>
+                </div>
+            </form>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="report-export.js"></script>
+    
+    <!-- 提交成功提示模态框 -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>提交成功</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>您的检查表单已成功提交！</p>
+                <p>是否需要下载检查报告？</p>
+            </div>
+            <div class="modal-footer">
+                <button id="downloadPdfBtn" class="btn btn-primary">下载PDF</button>
+                <button id="downloadImgBtn" class="btn btn-secondary">下载图片</button>
+                <button id="closeSuccessBtn" class="btn btn-default">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 检查用户登录状态
+        function checkLoginStatus() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            const userInfo = document.getElementById('userInfo');
+            const loginPrompt = document.getElementById('loginPrompt');
+            const inspectionForm = document.getElementById('inspectionForm');
+            const mainContent = document.querySelector('main');
+            
+            if (user) {
+                // 用户已登录，显示用户信息
+                userInfo.innerHTML = `
+                    <span class="user-name">欢迎，${user.username}</span>
+                    <a href="reports.html" class="btn-reports">查看报告</a>
+                    ${user.isAdmin ? '<a href="admin.html" class="btn-admin">管理员</a>' : ''}
+                    <button class="btn-logout" id="logoutBtn">退出登录</button>
+                `;
+                
+                // 注册退出登录事件
+                document.getElementById('logoutBtn').addEventListener('click', function() {
+                    localStorage.removeItem('currentUser');
+                    alert('已成功退出登录');
+                    window.location.reload();
+                });
+                
+                // 显示表单，隐藏登录提示
+                if (inspectionForm) {
+                    inspectionForm.style.display = 'block';
+                }
+                if (loginPrompt) {
+                    loginPrompt.style.display = 'none';
+                }
+            } else {
+                // 用户未登录，显示登录提示，隐藏表单
+                if (inspectionForm) {
+                    inspectionForm.style.display = 'none';
+                }
+                if (loginPrompt) {
+                    loginPrompt.style.display = 'block';
+                }
+            }
+        }
+        
+        // 页面加载时检查登录状态
+        window.addEventListener('load', checkLoginStatus);
+        
+        // 表单提交处理
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const successModal = document.getElementById('successModal');
+            const closeModal = document.querySelector('.close-modal');
+            const closeSuccessBtn = document.getElementById('closeSuccessBtn');
+            
+            // 表单提交事件
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // 获取表单数据
+                    const formData = new FormData(form);
+                    const inspectionData = {};
+                    formData.forEach((value, key) => {
+                        inspectionData[key] = value;
+                    });
+                    
+                    // 添加用户信息和时间戳
+                    const user = JSON.parse(localStorage.getItem('currentUser'));
+                    inspectionData.submittedBy = user.username;
+                    inspectionData.submittedAt = new Date().toISOString();
+                    inspectionData.reportId = 'REPORT-' + Date.now();
+                    
+                    // 保存到本地存储
+                    let allReports = JSON.parse(localStorage.getItem('inspectionReports')) || [];
+                    allReports.push(inspectionData);
+                    localStorage.setItem('inspectionReports', JSON.stringify(allReports));
+                    
+                    // 显示成功模态框
+                    successModal.style.display = 'block';
+                });
+            }
+            
+            // 关闭模态框
+            function closeSuccessModal() {
+                successModal.style.display = 'none';
+            }
+            
+            // 关闭按钮事件
+            if (closeModal) closeModal.addEventListener('click', closeSuccessModal);
+            if (closeSuccessBtn) closeSuccessBtn.addEventListener('click', closeSuccessModal);
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                if (event.target === successModal) {
+                    closeSuccessModal();
+                }
+            });
+            
+            // 报告下载按钮事件
+            if (document.getElementById('downloadPdfBtn')) {
+                document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+                    // 导出为PDF
+                    if (window.exportReportAsPDF) {
+                        const lastReport = JSON.parse(localStorage.getItem('inspectionReports'))?.slice(-1)[0];
+                        if (lastReport) {
+                            exportReportAsPDF(lastReport);
+                        } else {
+                            alert('未找到可导出的报告数据');
+                        }
+                    } else {
+                        alert('导出功能初始化中，请稍后再试');
+                    }
+                });
+            }
+            
+            if (document.getElementById('downloadImgBtn')) {
+                document.getElementById('downloadImgBtn').addEventListener('click', function() {
+                    // 导出为图片
+                    if (window.exportReportAsImage) {
+                        const lastReport = JSON.parse(localStorage.getItem('inspectionReports'))?.slice(-1)[0];
+                        if (lastReport) {
+                            exportReportAsImage(lastReport);
+                        } else {
+                            alert('未找到可导出的报告数据');
+                        }
+                    } else {
+                        alert('导出功能初始化中，请稍后再试');
+                    }
+                });
+            }
+            
+            // 重置表单按钮
+            const resetBtn = document.getElementById('resetForm');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function() {
+                    if (confirm('确定要重置表单吗？所有已填写的内容将被清空。')) {
+                        document.querySelector('form').reset();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

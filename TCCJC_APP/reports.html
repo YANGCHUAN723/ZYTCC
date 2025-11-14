@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查单据列表 - 重型牵引车停车场检查系统</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        
+        /* 页面头部 */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        /* 用户信息区域 */
+        .user-info {
+            background-color: #34495e;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .user-name {
+            color: #ecf0f1;
+            font-weight: bold;
+        }
+        
+        .btn-logout, .btn-reports, .btn-admin, .btn-back {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            color: white;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-logout {
+            background-color: #e74c3c;
+        }
+        
+        .btn-logout:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-reports {
+            background-color: #3498db;
+        }
+        
+        .btn-reports:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-admin {
+            background-color: #9b59b6;
+        }
+        
+        .btn-admin:hover {
+            background-color: #8e44ad;
+        }
+        
+        .btn-back {
+            background-color: #1abc9c;
+        }
+        
+        .btn-back:hover {
+            background-color: #16a085;
+        }
+        
+        /* 主要内容区域 */
+        main {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* 登录提示 */
+        .login-prompt {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+        }
+        
+        .login-prompt h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .login-prompt a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 报告列表标题 */
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .reports-header h2 {
+            color: #2c3e50;
+            font-size: 22px;
+        }
+        
+        /* 搜索和筛选 */
+        .search-filter {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        /* 报告列表 */
+        .reports-list {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .reports-list th,
+        .reports-list td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .reports-list th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .reports-list tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* 状态标签 */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-passed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-failed {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-partial {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        /* 操作按钮 */
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 5px;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-view {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-view:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-download-pdf {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .btn-download-pdf:hover {
+            background-color: #229954;
+        }
+        
+        .btn-download-img {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .btn-download-img:hover {
+            background-color: #e67e22;
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .pagination button {
+            padding: 8px 16px;
+            margin: 0 5px;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination .active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        /* 报告查看模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 1000px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: modalFadeIn 0.3s;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+        
+        .close-modal {
+            font-size: 24px;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-body {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        /* 报告详情样式 */
+        .report-details {
+            font-size: 14px;
+        }
+        
+        .report-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .meta-label {
+            font-weight: bold;
+            margin-right: 8px;
+            color: #666;
+        }
+        
+        .inspection-section {
+            margin-bottom: 30px;
+        }
+        
+        .inspection-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .inspection-items {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .inspection-item {
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            transition: border-color 0.3s;
+        }
+        
+        .inspection-item:hover {
+            border-color: #3498db;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .item-question {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .item-answer {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .item-answer.yes {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .item-answer.no {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .item-answer.na {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+        
+        .item-remark {
+            margin-top: 8px;
+            padding: 8px;
+            background-color: #fff8e1;
+            border-left: 3px solid #ffc107;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px;
+            }
+            
+            header h1 {
+                font-size: 20px;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            main {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .reports-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .reports-list {
+                font-size: 14px;
+            }
+            
+            .reports-list th,
+            .reports-list td {
+                padding: 8px;
+            }
+            
+            .action-btn {
+                padding: 4px 8px;
+                font-size: 12px;
+                margin-bottom: 5px;
+                margin-right: 5px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+                margin: 10px auto;
+            }
+            
+            /* 在小屏幕上垂直排列表格内容 */
+            .reports-list, .reports-list thead, .reports-list tbody, 
+            .reports-list th, .reports-list td, .reports-list tr {
+                display: block;
+            }
+            
+            .reports-list thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            
+            .reports-list tr {
+                margin-bottom: 15px;
+                border: 1px solid #e0e0e0;
+                border-radius: 4px;
+                background-color: white;
+            }
+            
+            .reports-list td {
+                border: none;
+                border-bottom: 1px solid #f0f0f0;
+                position: relative;
+                padding-left: 50%;
+                display: flex;
+                align-items: center;
+            }
+            
+            .reports-list td:last-child {
+                border-bottom: none;
+            }
+            
+            .reports-list td:before {
+                position: absolute;
+                top: 8px;
+                left: 8px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                font-weight: bold;
+                content: attr(data-label);
+                color: #666;
+            }
+            
+            .report-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .search-filter {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-input,
+            .filter-select {
+                width: 100%;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+            }
+            
+            .pagination button {
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>重型牵引车停车场检查系统</h1>
+    </header>
+    
+    <!-- 用户信息区域 -->
+    <div class="user-info" id="userInfo">
+        <!-- 用户信息将通过JavaScript动态添加 -->
+    </div>
+    
+    <!-- 未登录提示 -->
+    <div class="login-prompt" id="loginPrompt" style="display: none;">
+        <h2>请先登录</h2>
+        <p>您需要登录后才能查看检查单据列表。</p>
+        <p><a href="login.html">点击此处登录</a></p>
+    </div>
+    
+    <!-- 主要内容区域 -->
+    <main id="reportsContainer" style="display: none;">
+        <div class="reports-header">
+            <h2>检查单据列表</h2>
+            <a href="index.html" class="btn-back">返回检查页面</a>
+        </div>
+        
+        <!-- 搜索和筛选 -->
+        <div class="search-filter">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索报告编号或检查人...">
+            <select class="filter-select" id="statusFilter">
+                <option value="all">全部状态</option>
+                <option value="passed">全部合格</option>
+                <option value="failed">有不合格项</option>
+                <option value="partial">部分合格</option>
+            </select>
+            <select class="filter-select" id="dateFilter">
+                <option value="all">全部日期</option>
+                <option value="today">今天</option>
+                <option value="week">本周</option>
+                <option value="month">本月</option>
+            </select>
+        </div>
+        
+        <!-- 报告列表 -->
+        <table class="reports-list" id="reportsTable">
+            <thead>
+                <tr>
+                    <th>报告编号</th>
+                    <th>检查人</th>
+                    <th>检查日期</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+                <!-- 报告列表将通过JavaScript动态添加 -->
+            </tbody>
+        </table>
+        
+        <!-- 空状态提示 -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div>📋</div>
+            <h3>暂无检查单据</h3>
+            <p>您还没有提交任何检查单据。</p>
+            <p><a href="index.html" class="btn-reports">去填写检查表单</a></p>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="pagination" id="pagination" style="display: none;">
+            <button id="prevPage">上一页</button>
+            <div id="pageNumbers"></div>
+            <button id="nextPage">下一页</button>
+        </div>
+    </main>
+    
+    <!-- 报告查看模态框 -->
+    <div class="modal" id="reportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">报告详情</h2>
+                <button class="close-modal" id="closeReportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="report-details" id="reportDetails">
+                    <!-- 报告详情将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            <div class="modal-header">
+                <button class="btn-download-pdf" id="modalDownloadPdf">下载PDF</button>
+                <button class="btn-download-img" id="modalDownloadImg">下载图片</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="report-export.js"></script>
+    <script>
+        // 当前查看的报告数据
+        let currentViewedReport = null;
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            const userInfo = document.getElementById('userInfo');
+            const loginPrompt = document.getElementById('loginPrompt');
+            const reportsContainer = document.getElementById('reportsContainer');
+            
+            if (user) {
+                // 用户已登录，显示用户信息
+                userInfo.innerHTML = `
+                    <span class="user-name">欢迎，${user.username}</span>
+                    <div>
+                        <a href="index.html" class="btn-reports">填写检查</a>
+                        ${user.isAdmin ? '<a href="admin.html" class="btn-admin">管理员</a>' : ''}
+                        <button class="btn-logout" id="logoutBtn">退出登录</button>
+                    </div>
+                `;
+                
+                // 注册退出登录事件
+                document.getElementById('logoutBtn').addEventListener('click', function() {
+                    localStorage.removeItem('currentUser');
+                    alert('已成功退出登录');
+                    window.location.reload();
+                });
+                
+                // 显示报告列表，隐藏登录提示
+                reportsContainer.style.display = 'block';
+                loginPrompt.style.display = 'none';
+                
+                // 加载报告数据
+                loadReports();
+            } else {
+                // 用户未登录，显示登录提示，隐藏报告列表
+                reportsContainer.style.display = 'none';
+                loginPrompt.style.display = 'block';
+            }
+        }
+        
+        // 加载报告数据
+        function loadReports() {
+            let allReports = JSON.parse(localStorage.getItem('inspectionReports')) || [];
+            const reportsTableBody = document.getElementById('reportsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const pagination = document.getElementById('pagination');
+            
+            // 清空表格
+            reportsTableBody.innerHTML = '';
+            
+            if (allReports.length === 0) {
+                // 没有报告数据，显示空状态
+                emptyState.style.display = 'block';
+                pagination.style.display = 'none';
+            } else {
+                // 有报告数据，隐藏空状态，显示分页（简化版本只显示第一页）
+                emptyState.style.display = 'none';
+                
+                // 按时间倒序排列（最新的在前）
+                allReports.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+                
+                // 渲染报告列表
+                allReports.forEach(report => {
+                    const row = document.createElement('tr');
+                    
+                    // 计算报告状态
+                    const status = calculateReportStatus(report);
+                    const statusClass = status === 'passed' ? 'status-passed' : 
+                                      status === 'failed' ? 'status-failed' : 'status-partial';
+                    const statusText = status === 'passed' ? '全部合格' : 
+                                      status === 'failed' ? '有不合格项' : '部分合格';
+                    
+                    row.innerHTML = `
+                        <td data-label="报告编号">${report.reportId}</td>
+                        <td data-label="检查人">${report.submittedBy}</td>
+                        <td data-label="检查日期">${new Date(report.submittedAt).toLocaleString('zh-CN')}</td>
+                        <td data-label="状态"><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td data-label="操作">
+                            <button class="action-btn btn-view" data-id="${report.reportId}">查看</button>
+                            <button class="action-btn btn-download-pdf" data-id="${report.reportId}">PDF</button>
+                            <button class="action-btn btn-download-img" data-id="${report.reportId}">图片</button>
+                        </td>
+                    `;
+                    
+                    reportsTableBody.appendChild(row);
+                });
+                
+                // 注册操作按钮事件
+                document.querySelectorAll('.btn-view').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = this.getAttribute('data-id');
+                        viewReport(reportId);
+                    });
+                });
+                
+                document.querySelectorAll('.btn-download-pdf').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = this.getAttribute('data-id');
+                        downloadReport(reportId, 'pdf');
+                    });
+                });
+                
+                document.querySelectorAll('.btn-download-img').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = this.getAttribute('data-id');
+                        downloadReport(reportId, 'image');
+                    });
+                });
+            }
+        }
+        
+        // 计算报告状态
+        function calculateReportStatus(report) {
+            let hasFailures = false;
+            let hasSuccess = false;
+            
+            // 遍历所有问题答案
+            for (let key in report) {
+                if (key.endsWith('_answer')) {
+                    const answer = report[key];
+                    if (answer === 'no') {
+                        hasFailures = true;
+                    } else if (answer === 'yes') {
+                        hasSuccess = true;
+                    }
+                }
+            }
+            
+            if (hasFailures) {
+                return 'failed';
+            } else if (hasSuccess) {
+                return 'passed';
+            } else {
+                return 'partial';
+            }
+        }
+        
+        // 查看报告详情
+        function viewReport(reportId) {
+            const allReports = JSON.parse(localStorage.getItem('inspectionReports')) || [];
+            const report = allReports.find(r => r.reportId === reportId);
+            
+            if (!report) {
+                alert('未找到该报告');
+                return;
+            }
+            
+            // 保存当前查看的报告
+            currentViewedReport = report;
+            
+            // 生成报告详情HTML
+            const reportDetails = document.getElementById('reportDetails');
+            reportDetails.innerHTML = '';
+            
+            // 添加报告元信息
+            const reportMeta = document.createElement('div');
+            reportMeta.className = 'report-meta';
+            reportMeta.innerHTML = `
+                <div class="meta-item">
+                    <span class="meta-label">报告编号:</span>
+                    <span>${report.reportId}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">检查人:</span>
+                    <span>${report.submittedBy}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">检查日期:</span>
+                    <span>${new Date(report.submittedAt).toLocaleString('zh-CN')}</span>
+                </div>
+            `;
+            reportDetails.appendChild(reportMeta);
+            
+            // 按类别添加检查项目
+            const categories = [
+                { id: 'q1', title: '一、司押人员休息室', count: 5 },
+                { id: 'q2', title: '二、停车场场地', count: 7 },
+                { id: 'q3', title: '三、停车场设施设备', count: 20 },
+                { id: 'q4', title: '四、消防设施', count: 16 }
+            ];
+            
+            categories.forEach(category => {
+                const section = document.createElement('div');
+                section.className = 'inspection-section';
+                section.innerHTML = `<h3>${category.title}</h3>`;
+                
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = 'inspection-items';
+                
+                // 添加该类别的所有检查项目
+                for (let i = 1; i <= category.count; i++) {
+                    const questionId = `${category.id}_${i}`;
+                    const answer = report[`${questionId}_answer`];
+                    const remark = report[`${questionId}_remark`];
+                    
+                    if (answer) {
+                        const item = document.createElement('div');
+                        item.className = 'inspection-item';
+                        
+                        let answerClass = '';
+                        let answerText = '';
+                        
+                        switch (answer) {
+                            case 'yes':
+                                answerClass = 'yes';
+                                answerText = '是';
+                                break;
+                            case 'no':
+                                answerClass = 'no';
+                                answerText = '否';
+                                break;
+                            case 'n/a':
+                                answerClass = 'na';
+                                answerText = '不适用';
+                                break;
+                        }
+                        
+                        const questionText = getQuestionText(questionId);
+                        
+                        item.innerHTML = `
+                            <div class="item-header">
+                                <span class="item-question">${questionText}</span>
+                                <span class="item-answer ${answerClass}">${answerText}</span>
+                            </div>
+                            ${remark ? `<div class="item-remark">备注: ${remark}</div>` : ''}
+                        `;
+                        
+                        itemsContainer.appendChild(item);
+                    }
+                }
+                
+                section.appendChild(itemsContainer);
+                reportDetails.appendChild(section);
+            });
+            
+            // 显示模态框
+            document.getElementById('reportModal').style.display = 'block';
+        }
+        
+        // 下载报告
+        function downloadReport(reportId, type) {
+            const allReports = JSON.parse(localStorage.getItem('inspectionReports')) || [];
+            const report = allReports.find(r => r.reportId === reportId);
+            
+            if (!report) {
+                alert('未找到该报告');
+                return;
+            }
+            
+            if (type === 'pdf') {
+                exportReportAsPDF(report);
+            } else if (type === 'image') {
+                exportReportAsImage(report);
+            }
+        }
+        
+        // 获取问题文本
+        function getQuestionText(questionId) {
+            const questionMap = {
+                // 司押人员休息室
+                'q1_1': '休息室是否清洁整洁',
+                'q1_2': '是否提供饮用水',
+                'q1_3': '是否有空调设施',
+                'q1_4': '是否有休息床位',
+                'q1_5': '是否有卫生间设施',
+                
+                // 停车场场地
+                'q2_1': '场地是否平整',
+                'q2_2': '场地是否清洁无杂物',
+                'q2_3': '排水系统是否通畅',
+                'q2_4': '是否有明显的分区标识',
+                'q2_5': '车辆停放是否有序',
+                'q2_6': '是否有限速标识',
+                'q2_7': '是否有足够的照明设施',
+                
+                // 停车场设施设备
+                'q3_1': '是否有车辆进出登记系统',
+                'q3_2': '电子地磅是否正常工作',
+                'q3_3': '监控系统是否覆盖全场',
+                'q3_4': '充电桩是否正常工作',
+                'q3_5': '加油站/油库是否符合安全标准',
+                'q3_6': '是否有车辆维修设施',
+                'q3_7': '是否有轮胎更换设备',
+                'q3_8': '是否有车辆清洗设备',
+                'q3_9': '是否有备用电源',
+                'q3_10': '是否有应急照明设备',
+                'q3_11': '是否有车辆引导标识',
+                'q3_12': '是否有安全警示标识',
+                'q3_13': '是否有急救箱',
+                'q3_14': '是否有工具箱',
+                'q3_15': '是否有消防沙箱',
+                'q3_16': '是否有车辆限速装置',
+                'q3_17': '是否有车辆称重记录系统',
+                'q3_18': '是否有车辆清洗记录系统',
+                'q3_19': '是否有车辆维修记录系统',
+                'q3_20': '是否有车辆进出时间记录系统',
+                
+                // 消防设施
+                'q4_1': '消防栓是否正常工作',
+                'q4_2': '灭火器是否在有效期内',
+                'q4_3': '灭火器压力是否正常',
+                'q4_4': '消防水带是否完好无损',
+                'q4_5': '消防通道是否畅通',
+                'q4_6': '消防门是否正常开启',
+                'q4_7': '消防应急灯是否正常工作',
+                'q4_8': '烟雾报警器是否正常工作',
+                'q4_9': '消防控制室是否有人值守',
+                'q4_10': '消防电话是否畅通',
+                'q4_11': '消防广播系统是否正常',
+                'q4_12': '防火卷帘是否正常工作',
+                'q4_13': '消防水泵是否正常工作',
+                'q4_14': '消防水箱是否有水',
+                'q4_15': '消防演练是否定期进行',
+                'q4_16': '消防档案是否齐全'
+            };
+            
+            return questionMap[questionId] || `未知问题 (${questionId})`;
+        }
+        
+        // 关闭报告模态框
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+            currentViewedReport = null;
+        }
+        
+        // 注册模态框关闭事件
+        document.getElementById('closeReportModal').addEventListener('click', closeReportModal);
+        
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(event) {
+            if (event.target === document.getElementById('reportModal')) {
+                closeReportModal();
+            }
+        });
+        
+        // 模态框内的下载按钮事件
+        document.getElementById('modalDownloadPdf').addEventListener('click', function() {
+            if (currentViewedReport) {
+                exportReportAsPDF(currentViewedReport);
+            }
+        });
+        
+        document.getElementById('modalDownloadImg').addEventListener('click', function() {
+            if (currentViewedReport) {
+                exportReportAsImage(currentViewedReport);
+            }
+        });
+        
+        // 搜索和筛选功能
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            filterReports(searchTerm, document.getElementById('statusFilter').value, document.getElementById('dateFilter').value);
+        });
+        
+        document.getElementById('statusFilter').addEventListener('change', function() {
+            filterReports(document.getElementById('searchInput').value.toLowerCase(), this.value, document.getElementById('dateFilter').value);
+        });
+        
+        document.getElementById('dateFilter').addEventListener('change', function() {
+            filterReports(document.getElementById('searchInput').value.toLowerCase(), document.getElementById('statusFilter').value, this.value);
+        });
+        
+        // 过滤报告
+        function filterReports(searchTerm, statusFilter, dateFilter) {
+            const allReports = JSON.parse(localStorage.getItem('inspectionReports')) || [];
+            let filteredReports = allReports;
+            
+            // 搜索过滤
+            if (searchTerm) {
+                filteredReports = filteredReports.filter(report => 
+                    report.reportId.toLowerCase().includes(searchTerm) || 
+                    report.submittedBy.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // 状态过滤
+            if (statusFilter !== 'all') {
+                filteredReports = filteredReports.filter(report => {
+                    const status = calculateReportStatus(report);
+                    return status === statusFilter;
+                });
+            }
+            
+            // 日期过滤
+            if (dateFilter !== 'all') {
+                const now = new Date();
+                let startDate = new Date();
+                
+                switch (dateFilter) {
+                    case 'today':
+                        startDate.setHours(0, 0, 0, 0);
+                        break;
+                    case 'week':
+                        startDate.setDate(now.getDate() - 7);
+                        break;
+                    case 'month':
+                        startDate.setMonth(now.getMonth() - 1);
+                        break;
+                }
+                
+                filteredReports = filteredReports.filter(report => 
+                    new Date(report.submittedAt) >= startDate
+                );
+            }
+            
+            // 更新表格显示
+            const reportsTableBody = document.getElementById('reportsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            reportsTableBody.innerHTML = '';
+            
+            if (filteredReports.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                
+                // 按时间倒序排列
+                filteredReports.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+                
+                // 渲染过滤后的报告列表
+                filteredReports.forEach(report => {
+                    const row = document.createElement('tr');
+                    
+                    const status = calculateReportStatus(report);
+                    const statusClass = status === 'passed' ? 'status-passed' : 
+                                      status === 'failed' ? 'status-failed' : 'status-partial';
+                    const statusText = status === 'passed' ? '全部合格' : 
+                                      status === 'failed' ? '有不合格项' : '部分合格';
+                    
+                    row.innerHTML = `
+                        <td data-label="报告编号">${report.reportId}</td>
+                        <td data-label="检查人">${report.submittedBy}</td>
+                        <td data-label="检查日期">${new Date(report.submittedAt).toLocaleString('zh-CN')}</td>
+                        <td data-label="状态"><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td data-label="操作">
+                            <button class="action-btn btn-view" data-id="${report.reportId}">查看</button>
+                            <button class="action-btn btn-download-pdf" data-id="${report.reportId}">PDF</button>
+                            <button class="action-btn btn-download-img" data-id="${report.reportId}">图片</button>
+                        </td>
+                    `;
+                    
+                    reportsTableBody.appendChild(row);
+                });
+                
+                // 重新注册操作按钮事件
+                document.querySelectorAll('.btn-view').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = this.getAttribute('data-id');
+                        viewReport(reportId);
+                    });
+                });
+                
+                document.querySelectorAll('.btn-download-pdf').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = this.getAttribute('data-id');
+                        downloadReport(reportId, 'pdf');
+                    });
+                });
+                
+                document.querySelectorAll('.btn-download-img').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = this.getAttribute('data-id');
+                        downloadReport(reportId, 'image');
+                    });
+                });
+            }
+        }
+        
+        // 页面加载时检查登录状态
+        window.addEventListener('load', checkLoginStatus);
+    </script>
+</body>
+</html>
